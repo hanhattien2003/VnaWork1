@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo ảnh tài sản đấu giá</title>
+<style>
+  body { margin:0; padding:16px; font-family:"Segoe UI",Roboto,sans-serif; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  canvas, textarea { width:100%; max-width:664px; box-sizing:border-box; }
+  textarea { height:100px; }
+  button { background:gray; color:#fff; border:0; padding:7px 24px; cursor:pointer; }
+  button:hover { background:green; }
+</style>
+</head>
+<body>
+  <canvas id="anh"></canvas>
+  <label>Ảnh nền: <input type="file" id="fileNen" accept="image/*"></label>
+  <label>Logo: <input type="file" id="fileLogo" accept="image/*"></label>
+  <textarea id="chu" placeholder="Nhập tên tài sản"></textarea>
+  <button id="xuat">Xuất ảnh</button>
+
+<script>
+const W = 664, H = 450, TILE = 2;              // TILE = 2: ảnh xuất ra nét gấp đôi
+const canvas = document.getElementById('anh');
+const ctx = canvas.getContext('2d');
+const oChu = document.getElementById('chu');
+canvas.width = W * TILE;
+canvas.height = H * TILE;
+let nen = null, logo = null;
+
+function ve() {
+  ctx.setTransform(TILE, 0, 0, TILE, 0, 0);
+  ctx.fillStyle = '#2b2b2b';
+  ctx.fillRect(0, 0, W, H);
+
+  if (nen) {                                   // ảnh nền phủ kín khung, làm mờ
+    const s = Math.max(W / nen.width, H / nen.height) * 1.04;
+    const w = nen.width * s, h = nen.height * s;
+    ctx.filter = 'blur(8px)';
+    ctx.drawImage(nen, (W - w) / 2, (H - h) / 2, w, h);
+    ctx.filter = 'none';
+  }
+
+  if (logo) {                                  // logo nằm gọn trong ô 250x150
+    const s = Math.min(250 / logo.width, 150 / logo.height);
+    const w = logo.width * s, h = logo.height * s;
+    ctx.drawImage(logo, (W - w) / 2, 56 + (150 - h) / 2, w, h);
+  }
+
+  ctx.fillStyle = '#fff';
+  ctx.font = '600 19px "Segoe UI", Roboto, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  let y = 252;
+  const rong = W * 0.66;
+  for (const doan of oChu.value.split('\n')) { // tự xuống dòng
+    let dong = '';
+    for (const tu of doan.split(' ')) {
+      const thu = dong ? dong + ' ' + tu : tu;
+      if (dong && ctx.measureText(thu).width > rong) {
+        ctx.fillText(dong, W / 2, y);
+        y += 27;
+        dong = tu;
+      } else {
+        dong = thu;
+      }
+    }
+    ctx.fillText(dong, W / 2, y, rong);
+    y += 27;
+  }
+}
+
+function chonAnh(id, gan) {
+  document.getElementById(id).onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => { gan(img); ve(); };
+    img.src = URL.createObjectURL(file);
+  };
+}
+chonAnh('fileNen', img => nen = img);
+chonAnh('fileLogo', img => logo = img);
+oChu.oninput = ve;
+
+document.getElementById('xuat').onclick = () => {
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'tai-san-dau-gia.png';
+  a.click();
+};
+ve();
+</script>
+</body>
+</html>
