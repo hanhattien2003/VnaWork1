@@ -45,24 +45,25 @@ function ve() {
 
   ctx.fillStyle = '#fff';
   ctx.font = '600 19px "Segoe UI", Roboto, sans-serif';
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
 
   let y = 252;
   const rong = W * 0.66;
+  const x = (W - rong) / 2;                    // lề trái của khối chữ
   for (const doan of oChu.value.split('\n')) { // tự xuống dòng
     let dong = '';
     for (const tu of doan.split(' ')) {
       const thu = dong ? dong + ' ' + tu : tu;
       if (dong && ctx.measureText(thu).width > rong) {
-        ctx.fillText(dong, W / 2, y);
+        ctx.fillText(dong, x, y);
         y += 27;
         dong = tu;
       } else {
         dong = thu;
       }
     }
-    ctx.fillText(dong, W / 2, y, rong);
+    ctx.fillText(dong, x, y, rong);
     y += 27;
   }
 }
